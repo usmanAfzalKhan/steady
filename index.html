@@ -198,8 +198,8 @@ ul.ins li{margin-bottom:6px}
 
 <script>
 (function(){
-const SLOTS = ['Fasting (morning)','After breakfast','After lunch','After dinner'];
-const SLOT_SHORT = ['Fasting','After breakfast','After lunch','After dinner'];
+const SLOTS = ['Reading # 1','Reading # 2','Reading # 3','Reading # 4'];
+const SLOT_SHORT = SLOTS;
 const LEVELS = {
   dlow:{name:'Danger low', range:'2.8 or less', risk:'High', action:'Get medical attention', color:'#1d6a80'},
   low:{name:'Low', range:'2.9 – 3.9', risk:'Medium', action:'Consult doctor', color:'#2b9bb3'},
@@ -311,7 +311,7 @@ $('saveBtn').addEventListener('click', ()=>{
 });
 $('delBtn').addEventListener('click', ()=>{
   const k=fDate.value, s=+fSlot.value;
-  if (!confirm('Delete the '+SLOTS[s].toLowerCase()+' reading for '+fmtShort(parse(k))+'?')) return;
+  if (!confirm('Delete '+SLOTS[s]+' for '+fmtShort(parse(k))+'?')) return;
   if (data[k]) { delete data[k][s]; if (!Object.keys(data[k]).length) delete data[k]; }
   persist(); toast('Reading deleted'); fillSlots(); loadForm(); renderDay();
 });
@@ -355,7 +355,7 @@ function insights(W){
   const out=[];
   if (!W.all.length) return ['No readings logged this week yet.'];
   const hi=W.all.filter(x=>x.v>=11), lo=W.all.filter(x=>x.v<4), mid=W.all.filter(x=>x.v>6&&x.v<11);
-  const where = x => DOW[x.d.getDay()]+' '+SLOT_SHORT[x.s].toLowerCase()+' ('+fmt(x.v)+')';
+  const where = x => DOW[x.d.getDay()]+' '+SLOT_SHORT[x.s]+' ('+fmt(x.v)+')';
   if (!hi.length && !lo.length && !mid.length) out.push('Every reading this week was in the normal range.');
   else out.push(W.counts.ok+' of '+W.all.length+' readings ('+W.inRange+'%) were in the normal range.');
   if (hi.length) out.push(hi.length+' high reading'+(hi.length>1?'s':'')+': '+hi.slice(0,4).map(where).join(', ')+(hi.length>4?' and more':'')+'.');
@@ -363,7 +363,7 @@ function insights(W){
   const sa=W.slotAvg.map((a,i)=>({a,i})).filter(x=>x.a!==null);
   if (sa.length>1){
     const top=sa.reduce((a,b)=>b.a>a.a?b:a), bot=sa.reduce((a,b)=>b.a<a.a?b:a);
-    if (top.a-bot.a>=0.5) out.push(SLOT_SHORT[top.i]+' tends to be highest (avg '+fmt(top.a)+'), '+SLOT_SHORT[bot.i].toLowerCase()+' lowest (avg '+fmt(bot.a)+').');
+    if (top.a-bot.a>=0.5) out.push(SLOT_SHORT[top.i]+' tends to be highest (avg '+fmt(top.a)+'), '+SLOT_SHORT[bot.i]+' lowest (avg '+fmt(bot.a)+').');
     else out.push('Readings are fairly even across the day.');
   }
   const P=weekData(addDays(weekStart,-7));
@@ -385,7 +385,7 @@ function renderWeek(){
   $('wNext').disabled = weekStart>=monday(new Date());
   const st=[['Average',W.avg!==null?fmt(W.avg):'—'],['In range',W.inRange!==null?W.inRange+'%':'—'],['Highest',W.max?fmt(W.max.v):'—'],['Lowest',W.min?fmt(W.min.v):'—']];
   $('wStats').innerHTML = st.map(s=>'<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>').join('');
-  let h='<tr><th>Day</th><th>Fasting</th><th>After<br>breakfast</th><th>After<br>lunch</th><th>After<br>dinner</th><th>Day<br>avg</th></tr>';
+  let h='<tr><th>Day</th><th>Reading<br># 1</th><th>Reading<br># 2</th><th>Reading<br># 3</th><th>Reading<br># 4</th><th>Day<br>avg</th></tr>';
   W.rows.forEach(row=>{
     const vs=row.r.filter(Boolean).map(r=>r.v);
     h+='<tr class="click" data-k="'+row.k+'"><td class="day'+'">'+DOW[row.d.getDay()]+'<small>'+fmtShort(row.d)+'</small></td>';
@@ -464,7 +464,7 @@ $('pdfBtn').addEventListener('click', ()=>{
     doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(...ink); doc.text(s[1],x+sw/2,47,{align:'center'}); doc.setFont('helvetica','normal'); });
   // table
   let y=59; doc.setFont('helvetica','bold'); doc.setFontSize(11); doc.setTextColor(...ink); doc.text('Readings',M,y); doc.setFont('helvetica','normal');
-  y+=3; const cw=[32,30,30,30,30,30], hdr=['Day','Fasting','After breakfast','After lunch','After dinner','Day average'];
+  y+=3; const cw=[32,30,30,30,30,30], hdr=['Day','Reading # 1','Reading # 2','Reading # 3','Reading # 4','Day average'];
   let x=M; doc.setFontSize(8.5); doc.setTextColor(...mut);
   hdr.forEach((t,i)=>{ doc.text(t, i?x+cw[i]/2:x+2, y+5, {align:i?'center':'left'}); x+=cw[i]; });
   y+=8; const rh=8.2;

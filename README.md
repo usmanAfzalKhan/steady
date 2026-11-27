@@ -2,7 +2,7 @@
 
 A simple blood sugar log for the phone. No account, no server.
 
-- Log 4 readings a day (fasting, after breakfast, after lunch, after dinner) in mmol/L
+- Log 4 readings a day (Reading # 1 to Reading # 4) in mmol/L
 - Each reading is labelled from the standard glucose chart (Normal, Borderline, High, Low, Danger)
 - Weekly report, Monday to Sunday, with a trend graph and pattern notes
 - One-page PDF export of any week
